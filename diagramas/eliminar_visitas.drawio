@@ -1,0 +1,85 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Página-1" id="furNnIPVFZ6warsjl8fD">
+    <mxGraphModel dx="1367" dy="733" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="inicio" parent="1" style="ellipse;whiteSpace=wrap;html=1;" value="Inicio (POST)" vertex="1">
+          <mxGeometry height="40" width="160" x="320" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="recoger" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;" value="Recoger id y confirmar&#xa;filter_input" vertex="1">
+          <mxGeometry height="50" width="180" x="310" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="decConex" parent="1" style="rhombus;whiteSpace=wrap;html=1;" value="Conexión OK?" vertex="1">
+          <mxGeometry height="80" width="140" x="330" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="decId" parent="1" style="rhombus;whiteSpace=wrap;html=1;" value="id válido , existe?" vertex="1">
+          <mxGeometry height="80" width="140" x="330" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="decConfirmar" parent="1" style="rhombus;whiteSpace=wrap;html=1;" value="check confirmar?" vertex="1">
+          <mxGeometry height="80" width="140" x="330" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="formError" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;" value="error en $errores&lt;br&gt;y vuelta a confirmacion" vertex="1">
+          <mxGeometry height="60" width="210" x="610" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="eliminar" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="eliminarVisitaJPB()&lt;div&gt;&lt;br/&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="160" x="320" y="530" as="geometry" />
+        </mxCell>
+        <mxCell id="decRes" parent="1" style="rhombus;whiteSpace=wrap;html=1;" value="¿Resultado?" vertex="1">
+          <mxGeometry height="80" width="140" x="330" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="errorBD" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;" value="error BD :&lt;br&gt;no se pudo eliminar" vertex="1">
+          <mxGeometry height="50" width="210" x="610" y="615" as="geometry" />
+        </mxCell>
+        <mxCell id="noEncontrado" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;" value="0 registros:&#xa;no se encontró la visita" vertex="1">
+          <mxGeometry height="50" width="210" x="40" y="615" as="geometry" />
+        </mxCell>
+        <mxCell id="exito" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;" value="1 registro:&lt;br&gt;visita eliminada" vertex="1">
+          <mxGeometry height="50" width="160" x="320" y="720" as="geometry" />
+        </mxCell>
+        <mxCell id="fin" parent="1" style="ellipse;whiteSpace=wrap;html=1;" value="final" vertex="1">
+          <mxGeometry height="40" width="80" x="360" y="810" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" edge="1" parent="1" source="inicio" style="edgeStyle=orthogonalEdgeStyle;" target="recoger">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" edge="1" parent="1" source="recoger" style="edgeStyle=orthogonalEdgeStyle;" target="decConex">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a3" edge="1" parent="1" source="decConex" style="edgeStyle=orthogonalEdgeStyle;" target="formError" value="No">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a4" edge="1" parent="1" source="decConex" style="edgeStyle=orthogonalEdgeStyle;" target="decId" value="Sí">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a5" edge="1" parent="1" source="decId" style="edgeStyle=orthogonalEdgeStyle;" target="formError" value="No">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a6" edge="1" parent="1" source="decId" style="edgeStyle=orthogonalEdgeStyle;" target="decConfirmar" value="Sí">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a7" edge="1" parent="1" source="decConfirmar" style="edgeStyle=orthogonalEdgeStyle;" target="formError" value="No">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a8" edge="1" parent="1" source="decConfirmar" style="edgeStyle=orthogonalEdgeStyle;" target="eliminar" value="Sí">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a9" edge="1" parent="1" source="eliminar" style="edgeStyle=orthogonalEdgeStyle;" target="decRes">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a10" edge="1" parent="1" source="decRes" style="edgeStyle=orthogonalEdgeStyle;" target="errorBD" value="-1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a11" edge="1" parent="1" source="decRes" style="edgeStyle=orthogonalEdgeStyle;" target="noEncontrado" value="0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a12" edge="1" parent="1" source="decRes" style="edgeStyle=orthogonalEdgeStyle;" target="exito" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a13" edge="1" parent="1" source="exito" style="edgeStyle=orthogonalEdgeStyle;" target="fin">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

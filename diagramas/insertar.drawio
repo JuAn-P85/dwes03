@@ -1,0 +1,79 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Página-1" id="FGme51_WYz9RvlQqeRfA">
+    <mxGraphModel dx="1367" dy="733" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="inicio" parent="1" style="ellipse;whiteSpace=wrap;html=1;" value="Inicio (POST)" vertex="1">
+          <mxGeometry height="40" width="160" x="320" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="recoger" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;" value="Recoger datos&#xa;filter_input_array" vertex="1">
+          <mxGeometry height="50" width="180" x="310" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="limpiar" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Limpiar espacios&amp;nbsp;" vertex="1">
+          <mxGeometry height="40" width="160" x="320" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="validar" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;div&gt;&lt;br&gt;&lt;/div&gt;Validar todos los campos&lt;div&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="30" width="180" x="310" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="decErrores" parent="1" style="rhombus;whiteSpace=wrap;html=1;" value="¿Errores de datos?" vertex="1">
+          <mxGeometry height="80" width="140" x="330" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="formErrores" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;" value="&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp;&lt;div&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; Include muestra formulario&amp;nbsp;&lt;div&gt;con datos y&amp;nbsp;&lt;span style=&quot;background-color: transparent; color: light-dark(#000000, var(--ge-light-color, #ffffff));&quot;&gt;errores&lt;/span&gt;&lt;div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="200" x="600" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="insertar" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="insertarVisitaJPB()" vertex="1">
+          <mxGeometry height="40" width="160" x="320" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="decInsert" parent="1" style="rhombus;whiteSpace=wrap;html=1;" value="¿Resultado?" vertex="1">
+          <mxGeometry height="80" width="140" x="330" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="duplicado" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;" value="Duplicado (-2)&lt;br&gt;&amp;nbsp;include muestra formulario&lt;div&gt;&lt;br/&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="50" width="200" x="600" y="525" as="geometry" />
+        </mxCell>
+        <mxCell id="errorBD" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;" value="Error BD (-1):&lt;br&gt;no se pudo guardar&lt;br&gt;include muestra formulario" vertex="1">
+          <mxGeometry height="50" width="200" x="40" y="525" as="geometry" />
+        </mxCell>
+        <mxCell id="exito" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;" value="Insercion con&amp;nbsp; éxito&lt;br&gt;muestra id en $idVisita" vertex="1">
+          <mxGeometry height="50" width="180" x="310" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="fin" parent="1" style="ellipse;whiteSpace=wrap;html=1;" value="Fin" vertex="1">
+          <mxGeometry height="40" width="80" x="360" y="770" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" edge="1" parent="1" source="inicio" style="edgeStyle=orthogonalEdgeStyle;" target="recoger">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" edge="1" parent="1" source="recoger" style="edgeStyle=orthogonalEdgeStyle;" target="limpiar">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a3" edge="1" parent="1" source="limpiar" style="edgeStyle=orthogonalEdgeStyle;" target="validar">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a4" edge="1" parent="1" source="validar" style="edgeStyle=orthogonalEdgeStyle;" target="decErrores">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a5" edge="1" parent="1" source="decErrores" style="edgeStyle=orthogonalEdgeStyle;" target="formErrores" value="Sí">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a6" edge="1" parent="1" source="decErrores" style="edgeStyle=orthogonalEdgeStyle;" target="insertar" value="No">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a7" edge="1" parent="1" source="insertar" style="edgeStyle=orthogonalEdgeStyle;" target="decInsert">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a8" edge="1" parent="1" source="decInsert" style="edgeStyle=orthogonalEdgeStyle;" target="duplicado" value="-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a9" edge="1" parent="1" source="decInsert" style="edgeStyle=orthogonalEdgeStyle;" target="errorBD" value="-1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a10" edge="1" parent="1" source="decInsert" style="edgeStyle=orthogonalEdgeStyle;" target="exito" value="id">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a11" edge="1" parent="1" source="exito" style="edgeStyle=orthogonalEdgeStyle;" target="fin">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
