@@ -13,7 +13,7 @@ define('DB_HOSTNAME', '100.68.60.128'); // tengo Mariadb corriendo en un host re
 define('DB_PORT', 3306);
 define('DB_USER', 'JPB');
 define('DB_PASSWORD', 'a123456789B');
-define('DB_SCHEMA', 'residencia_JP__26_27_dwes02');
+define('DB_SCHEMA', '2627_dwes03');
 
 // Construcción del DSN (Data Source Name)
 // define ('DB_DSN','mysql:... usa las constantes antes definidas ...');

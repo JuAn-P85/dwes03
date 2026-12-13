@@ -1,5 +1,5 @@
-CREATE DATABASE IF NOT EXISTS residencia_JP__26_27_dwes02;
-USE residencia_JP__26_27_dwes02;
+CREATE DATABASE IF NOT EXISTS 2627_dwes03;
+USE 2627_dwes03;
 
 CREATE TABLE residentes (
     id                  BIGINT UNSIGNED   PRIMARY KEY NOT NULL AUTO_INCREMENT,
@@ -23,6 +23,14 @@ CREATE TABLE visitas (
         FOREIGN KEY (residente_id) REFERENCES residentes (id)
         ON DELETE RESTRICT
         ON UPDATE CASCADE
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS usuarios (
+    id        BIGINT       NOT NULL AUTO_INCREMENT,
+    login     VARCHAR(45)  NOT NULL UNIQUE,
+    password  VARCHAR(255) NOT NULL,
+    rol       ENUM('ADMIN', 'STAFF') NOT NULL DEFAULT 'STAFF',
+    PRIMARY KEY (id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
 
@@ -74,3 +82,12 @@ VALUES
 (2, 'Santiago Ruiz Valbuena', '2026-09-22', '17:30', '18:15', ''),
 (4, 'Marina Cifuentes Lara', '2026-09-18', '11:00', '12:15', 'Salida larga'),
 (6, 'Tomás Bermúdez Soto', '2026-09-24', '12:30', '17:30', 'Comida fuera');
+
+INSERT INTO usuarios
+    (id, login, password, rol)
+VALUES
+(1, 'admin',  SHA2(CONCAT(REVERSE('admin'),  '_dwes03_salt_', REVERSE('123')), 256), 'ADMIN'),
+(2, 'maria',  SHA2(CONCAT(REVERSE('maria'),  '_dwes03_salt_', REVERSE('abc')), 256), 'ADMIN'),
+(3, 'juan',   SHA2(CONCAT(REVERSE('juan'),   '_dwes03_salt_', REVERSE('123')), 256), 'STAFF'),
+(4, 'ana',    SHA2(CONCAT(REVERSE('ana'),    '_dwes03_salt_', REVERSE('abc')), 256), 'STAFF'),
+(5, 'carlos', SHA2(CONCAT(REVERSE('carlos'), '_dwes03_salt_', REVERSE('123')), 256), 'STAFF');
