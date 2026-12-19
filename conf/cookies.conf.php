@@ -1,4 +1,4 @@
 <?php
 
-define('COOKIE_SALT_JPB', '_987654321');
+define('COOKIE_SALT_JPB', '987654321_');
 define('MAX_ULTIMAS_FECHAS_BUSCADAS', 5);

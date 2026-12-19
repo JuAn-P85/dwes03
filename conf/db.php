@@ -9,7 +9,7 @@
 // Parámetros de conexión
 //paso 1 ejercicio 1
 
-define('DB_HOSTNAME', '100.68.60.128'); // tengo Mariadb corriendo en un host remoto
+define('DB_HOSTNAME', '192.168.100.23'); // tengo Mariadb corriendo en un host remoto
 define('DB_PORT', 3306);
 define('DB_USER', 'JPB');
 define('DB_PASSWORD', 'a123456789B');
