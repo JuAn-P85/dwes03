@@ -1,0 +1,15 @@
+<?php 
+
+require_once __DIR__ . "/../conf/cookies.conf.php";
+
+function calcularHashJPB(string $datos): string {
+return hash("sha256", COOKIE_SALT_JPB . strrev($datos) . COOKIE_SALT_JPB);
+
+}
+
+
+
+function enviarCookiesUltimasFechasBuscadasXYZ(array $fechas): bool{
+
+
+}
