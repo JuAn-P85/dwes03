@@ -4,8 +4,9 @@ error_reporting(E_ALL);           // reportar TODOS los errores y warnings
 ini_set('display_errors', '1');   // mostrarlos en la página
 
 
-require_once __DIR__ . '/funciones/connect-db.php';
-require_once __DIR__ . '/funciones/dao-residentes.php';
+require_once __DIR__ . "/funciones/connect-db.php";
+require_once __DIR__ . "/funciones/dao-residentes.php";
+require_once __DIR__ . "/funciones/cookies-php";
 
 $conexion_ko = "No se ha podido establecer una conexion a la base de datos";
 $visitas = null;
