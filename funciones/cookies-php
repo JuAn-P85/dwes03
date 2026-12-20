@@ -7,13 +7,16 @@ function calcularHashJPB(string $datos): string
     return hash("sha256", COOKIE_SALT_JPB . strrev($datos) . COOKIE_SALT_JPB);
 }
 
+function enviarCookiesUltimasFechasBuscadasJPB(array $fechas): bool
+{
+    if (count($fechas) > MAX_ULTIMAS_FECHAS_BUSCADAS) {
+        return false;
+    } {
 
+        $serial = serialize($fechas);
+        $galleta1 = setcookie('fechas_ultimas_busquedas', $serial, time() + 3600, '/');
+        $galleta2 = setcookie('hash_fechas_ultimas_busquedas', calcularHashJPB($serial), time() + 3600, '/');
 
-function enviarCookiesUltimasFechasBuscadasJPB(array $fechas): bool {
-if (count($fechas) > MAX_ULTIMAS_FECHAS_BUSCADAS) {
-    return false;
-}
-
-
-
+        return $galleta1 && $galleta2;
+    }
 }
