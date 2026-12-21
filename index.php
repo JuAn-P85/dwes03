@@ -1,29 +1,46 @@
 <?php
 
-error_reporting(E_ALL);           // reportar TODOS los errores y warnings
-ini_set('display_errors', '1');   // mostrarlos en la página
+require_once __DIR__ . '/funciones/connect-db.php';
+require_once __DIR__ . '/funciones/dao-residentes.php';
+require_once __DIR__ . '/funciones/validaciones.php';
 
+$errores = [];
+$avisos  = [];
 
-require_once __DIR__ . "/funciones/connect-db.php";
-require_once __DIR__ . "/funciones/dao-residentes.php";
-require_once __DIR__ . "/funciones/cookies-php";
+$fecha_inicio = null;
+$fecha_fin    = null;
 
-$conexion_ko = "No se ha podido establecer una conexion a la base de datos";
-$visitas = null;
+$fecha_inicio_post = trim((string) filter_input(INPUT_POST, 'fecha_inicio', FILTER_UNSAFE_RAW));
+$fecha_fin_post    = trim((string) filter_input(INPUT_POST, 'fecha_fin', FILTER_UNSAFE_RAW));
 
-$fecha_inicio = empty($_POST["fecha_inicio"]) ? null : $_POST["fecha_inicio"];  //Recoge las fechas que envia el formulario para ej1 Paso5
-$fecha_fin = empty($_POST["fecha_fin"]) ? null : $_POST["fecha_fin"]; // Necesario escribir ternaria porque el null da problemas con la query
-
-
-$pdo = conectarJPB();
-if ($pdo) {
-    $visitas = obtenerVisitasJPB($pdo, $fecha_inicio, $fecha_fin); // Consulta comppleta de ej1 paso 5
+if ($fecha_inicio_post !== '') {
+    if (esFechaValidaJPB($fecha_inicio_post)) {
+        $fecha_inicio = $fecha_inicio_post;
+    } else {
+        $errores[] = "La fecha de inicio no es valida: debe tener el formato aaaa-mm-dd y existir en el calendario.";
+    }
 }
 
-$errores = $errores ?? [];
+if ($fecha_fin_post !== '') {
+    if (esFechaValidaJPB($fecha_fin_post)) {
+        $fecha_fin = $fecha_fin_post;
+    } else {
+        $errores[] = "La fecha de fin no es valida: debe ser valida y tener el formato aaaa-mm-dd.";
+    }
+}
 
+if ($fecha_inicio !== null && $fecha_fin !== null && $fecha_fin < $fecha_inicio) {
+    $avisos[] = "La fecha de fin es anterior a la fecha de inicio. Se ignora la fecha de fin y se muestran las visitas desde la fecha de inicio.";
+    $fecha_fin = null;
+}
+
+$pdo = conectarJPB();
+$visitas = null;
+
+if ($pdo !== false) {
+    $visitas = obtenerVisitasJPB($pdo, $fecha_inicio, $fecha_fin);
+}
 ?>
-
 <!DOCTYPE html>
 <html lang="es">
 
@@ -40,84 +57,94 @@ $errores = $errores ?? [];
     <a id="enlace_insertar" href="insertar/mostrar-form-insertar-visita.php">Registrar una nueva visita</a> |
     <a id="enlace_ejercicio5" href="ejercicio5.html">Respuestas del ejercicio 5</a>
 
-    <h2>Filtrar las visitas por fechas</h2>
-    <form id="form_filtro" action="index.php" method="post">
-        <p>
-            <label for="fecha_inicio">Desde el día (aaaa-mm-dd):</label>
-            <input type="text" id="fecha_inicio" name="fecha_inicio" size="12" value="<?php echo $fecha_inicio; ?>">
-            <label for="fecha_fin">Hasta el día (aaaa-mm-dd):</label>
-            <input type="text" id="fecha_fin" name="fecha_fin" size="12" value="<?php echo $fecha_fin; ?>">
-            <button type="submit" id="boton_filtrar">Filtrar</button>
-        </p>
-    </form>
-    <?php if ($errores !== []): ?>
-        <h3>No se ha podido aplicar el filtro</h3>
-        <ul id="errores">
-            <?php foreach ($errores as $e) { ?>
-                <li><?php echo htmlspecialchars($e) ?></li>
-        </ul>
+    <?php if ($pdo === false): ?>
 
-        <h3>¡Atención!</h3>
-        <ul id="avisos">
-            <li></li>
-        </ul>
+        <p>No se ha podido conectar con la base de datos. Intentelo de nuevo mas tarde o comuniqueselo al administrador.</p>
 
-    <?php } ?>
-<?php endif; ?>
+    <?php else: ?>
 
-<h2 id="rango">Se muestran las visitas desde <span id="rango_desde"></span> hasta <span id="rango_hasta"></span></h2>
+        <h2>Filtrar las visitas por fechas</h2>
+        <form id="form_filtro" action="index.php" method="post">
+            <p>
+                <label for="fecha_inicio">Desde el día (aaaa-mm-dd):</label>
+                <input type="text" id="fecha_inicio" name="fecha_inicio" size="12" value="<?= htmlspecialchars($fecha_inicio ?? '') ?>">
+                <label for="fecha_fin">Hasta el día (aaaa-mm-dd):</label>
+                <input type="text" id="fecha_fin" name="fecha_fin" size="12" value="<?= htmlspecialchars($fecha_fin ?? '') ?>">
+                <button type="submit" id="boton_filtrar">Filtrar</button>
+            </p>
+        </form>
 
-<?php if (!$pdo): ?>
-    <p id="conexion_ko" style="color:red"><?php echo ($conexion_ko); ?></p>
+        <?php if ($errores !== []): ?>
+            <h3>No se ha podido aplicar el filtro</h3>
+            <ul id="errores">
+                <?php foreach ($errores as $error): ?>
+                    <li><?= htmlspecialchars($error) ?></li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
 
-<?php elseif ($visitas === -1): ?>
-    <p id="error_visitas" style="color:orange">No se han podido obtener las visitas.</p>
+        <?php if ($avisos !== []): ?>
+            <h3>¡Atención!</h3>
+            <ul id="avisos">
+                <?php foreach ($avisos as $aviso): ?>
+                    <li><?= htmlspecialchars($aviso) ?></li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
 
-<?php elseif (count($visitas) === 0): ?>
-    <p id="sin_visitas" style="color:blue">No existen visitas que cumplan con las fechas introducidas</p>
+        <?php if ($errores === []): ?>
+            <h2 id="rango">Se muestran las visitas desde
+                <span id="rango_desde"><?= htmlspecialchars($fecha_inicio ?? "cualquier dia") ?></span> hasta
+                <span id="rango_hasta"><?= htmlspecialchars($fecha_fin ?? "cualquier dia") ?></span>
+            </h2>
+        <?php endif; ?>
 
-<?php else: ?>
-    <table id="tabla_visitas" border="1">
-        <thead>
-            <tr>
-                <th id="th_residente">Residente</th>
-                <th id="th_solicitante">Solicitante</th>
-                <th id="th_fecha">Fecha</th>
-                <th id="th_inicio">Inicio</th>
-                <th id="th_fin">Fin</th>
-                <th id="th_observaciones">Observaciones</th>
-                <th id="th_acciones">Acciones</th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php foreach ($visitas as $v): ?>
-                <tr>
-                    <td><?php echo htmlspecialchars($v["nombre"] . " " . $v["apellidos"]); ?></td>
-                    <td><?php echo htmlspecialchars($v["solicitante"]); ?></td>
-                    <td><?php echo htmlspecialchars($v["fecha"]); ?></td>
-                    <td><?php echo htmlspecialchars($v["inicio"]); ?></td>
-                    <td><?php echo htmlspecialchars($v["fin"]); ?></td>
-                    <td><?php echo htmlspecialchars($v["observaciones"]); ?></td>
-                    <td>
-                        <form class="form_modificar" action="modificar/mostrar-form-modificar-visita.php" method="post">
-                            <input type="hidden" name="id" value="<?php echo htmlspecialchars($v['id']); ?>">
-                            <button type="submit">Modificar</button>
-                        </form>
-                        <form class="form_eliminar" action="eliminar/confirma-eliminar-visita.php" method="post">
-                            <input type="hidden" name="id" value="<?php echo htmlspecialchars($v['id']); ?>">
-                            <button type="submit">Eliminar</button>
-                        </form>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-        </tbody>
-    </table>
-<?php endif; ?>
+        <?php if ($visitas === -1): ?>
+            <p id="error_visitas">No se han podido obtener las visitas. Intentelo de nuevo mas tarde.</p>
+        <?php elseif (count($visitas) === 0): ?>
+            <p id="sin_visitas">No hay visitas que cumplan las condiciones indicadas.</p>
+        <?php else: ?>
+            <table id="tabla_visitas" border="1">
+                <thead>
+                    <tr>
+                        <th id="th_residente">Residente</th>
+                        <th id="th_solicitante">Solicitante</th>
+                        <th id="th_fecha">Fecha</th>
+                        <th id="th_inicio">Inicio</th>
+                        <th id="th_fin">Fin</th>
+                        <th id="th_observaciones">Observaciones</th>
+                        <th id="th_acciones">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($visitas as $v): ?>
+                        <tr>
+                            <td><?= htmlspecialchars($v["nombre"] . " " . $v["apellidos"]) ?></td>
+                            <td><?= htmlspecialchars($v["solicitante"]) ?></td>
+                            <td><?= htmlspecialchars($v["fecha"]) ?></td>
+                            <td><?= htmlspecialchars($v["inicio"]) ?></td>
+                            <td><?= htmlspecialchars($v["fin"]) ?></td>
+                            <td><?= htmlspecialchars($v["observaciones"] ?? '') ?></td>
+                            <td>
+                                <form class="form_modificar" action="modificar/mostrar-form-modificar-visita.php" method="post">
+                                    <input type="hidden" name="id" value="<?= htmlspecialchars($v['id']) ?>">
+                                    <button type="submit">Modificar</button>
+                                </form>
+                                <form class="form_eliminar" action="eliminar/confirma-eliminar-visita.php" method="post">
+                                    <input type="hidden" name="id" value="<?= htmlspecialchars($v['id']) ?>">
+                                    <button type="submit">Eliminar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        <?php endif; ?>
 
-<hr>
-<footer>
-    <p>Desarrollo Web en Entorno Servidor - Tarea 2 - Alumno <b>Juan Pedro Buger ®</b></p>
-</footer>
+    <?php endif; ?>
+
+    <hr>
+    <footer id="autor">Desarrollo Web en Entorno Servidor - Tarea 2 - Alumno <b>Juan Pedro Buger</b></footer>
 </body>
 
 </html>

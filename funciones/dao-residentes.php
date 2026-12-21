@@ -1,7 +1,12 @@
 <?php
 
 
-//paso 3 ejercicio 1
+// obtiene el listado de visitas.
+
+// Recibe: PDO $pdo (conexion), ?string $fecha_inicio, ?string $fecha_fin .
+
+// Retorna: array bidimensional con las visitas (vacio si no hay ninguna), o -1 si se produce un error.
+
 function obtenerVisitasJPB(PDO $pdo, ?string $fecha_inicio = null, ?string $fecha_fin = null): array|int
 {
     $sql = 'SELECT v.id AS id,
@@ -16,7 +21,7 @@ function obtenerVisitasJPB(PDO $pdo, ?string $fecha_inicio = null, ?string $fech
             FROM visitas AS v
             LEFT JOIN residentes AS r ON v.residente_id = r.id';
 
-    $where  = [];
+    $where = [];
     $datos = [];
 
     if ($fecha_inicio !== null) {
@@ -42,13 +47,11 @@ function obtenerVisitasJPB(PDO $pdo, ?string $fecha_inicio = null, ?string $fech
     }
 }
 
-
-
-// Funciones para el ejercicio 2
-
-
+// obtiene la lista completa de residentes para el desplegable del alta.
+// Recibe: PDO $pdo .
+// retorna: array bidimensional con id, nombre y apellidos de cada residente,o -1 si se produce un error.
+ 
 function obtenerResidentesJPB(PDO $pdo): array|int
-
 {
     $sql = 'SELECT id, nombre, apellidos
             FROM residentes
@@ -62,11 +65,11 @@ function obtenerResidentesJPB(PDO $pdo): array|int
     }
 }
 
-
+// Comprueba si existe un residente con el id indicado. Recibe: PDO $pdo (conexion).
+// Retorna: bool (true si existe, false si no), o -1 si se produce un error.
 
 function esResidenteExistenteJPB(PDO $pdo, int $residente): bool|int
 {
-
     $sql = 'SELECT COUNT(*) AS todos
             FROM residentes
             WHERE id = :id';
@@ -80,8 +83,9 @@ function esResidenteExistenteJPB(PDO $pdo, int $residente): bool|int
     }
 }
 
-
-
+// Inserta una nueva visita del residente indicado. Recibe: PDO $pdo (conexion), int $residente (id del residente visitado) array $datosVisita (asociativo con solicitante, fecha, inicio, fin  y observaciones).
+// devuelve: el id autogenerado de la visita insertad, -2 si el residente  ya tiene una visita ese dia (error 1062 de entrada duplicada), o -1 si se produce cualquier otro error.
+ 
 function insertarVisitaJPB(PDO $pdo, int $residente, array $datosVisita): int
 {
     $sql = 'INSERT INTO visitas (residente_id, solicitante, fecha, inicio, fin, observaciones)
@@ -90,26 +94,26 @@ function insertarVisitaJPB(PDO $pdo, int $residente, array $datosVisita): int
     try {
         $consulta = $pdo->prepare($sql);
         $consulta->execute([
-            ':residente_id'   => $datosVisita["residente_id"],
-            ':solicitante'    => $datosVisita["solicitante"],
-            ':fecha'          => $datosVisita["fecha"],
-            ':inicio'         => $datosVisita["inicio"],
-            ':fin'            => $datosVisita["fin"],
-            ':observaciones'  => $datosVisita["observaciones"]
+            ':residente_id'   => $residente,   // se usa el parámetro, no el array
+            ':solicitante'    => $datosVisita['solicitante'],
+            ':fecha'          => $datosVisita['fecha'],
+            ':inicio'         => $datosVisita['inicio'],
+            ':fin'            => $datosVisita['fin'],
+            ':observaciones'  => $datosVisita['observaciones'],
         ]);
         return (int) $pdo->lastInsertId();
     } catch (PDOException $error) {
-        // El error 1062 indica un valor primario o unico duplicado,  https://mariadb.com/docs/server/reference/error-codes/mariadb-error-codes-1000-to-1099/e1062
-        if ($error->errorInfo[1] === 1062) {
+        // errorInfo[1] = 1062: entrada duplicada (restricción UNIQUE residente+fecha)
+        if (($error->errorInfo[1] ?? null) == 1062) {
             return -2;
         }
         return -1;
     }
 }
 
-
-//funciones para el paso 2 de ejercicio  3
-
+// obtiene los datos de una visita a partir de su id.
+/// recibe: PDO $pdo (conexion), int $id_visita .
+// retorna: array asociativo con los datos de la visita, 0 si no existe ninguna visita con ese id, o -1 si se produce un error.
 
 function obtenerVisitaJPB(PDO $pdo, int $id_visita): array|int
 {
@@ -117,6 +121,7 @@ function obtenerVisitaJPB(PDO $pdo, int $id_visita): array|int
             fecha, TIME_FORMAT(inicio, "%H:%i") as inicio, TIME_FORMAT(fin, "%H:%i") as fin, observaciones
             FROM visitas as v left join residentes as r on v.residente_id=r.id
             WHERE v.id = :id_visita';
+
     try {
         $consulta = $pdo->prepare($sql);
         $consulta->execute([':id_visita' => $id_visita]);
@@ -127,36 +132,38 @@ function obtenerVisitaJPB(PDO $pdo, int $id_visita): array|int
     }
 }
 
+// Comprueba si existe una visita con el id indicado.
 
 function esVisitaExistenteJPB(PDO $pdo, int $visita): bool|int
 {
-    $sql = "SELECT count(*) as todos
-        from visitas
-        where id = :id";
+    $sql = 'SELECT COUNT(*) AS todos
+            FROM visitas
+            WHERE id = :id';
 
     try {
         $consulta = $pdo->prepare($sql);
-        $consulta->execute([":id" => $visita]);
+        $consulta->execute([':id' => $visita]);
         return $consulta->fetchColumn() > 0;
     } catch (PDOException $error) {
         return -1;
     }
-    https: //ksuite.infomaniak.com/1872665/euria/chat/01a22324-d958-706e-9487-244a3d5915e6
 }
 
-
-
-
+// Modifica la hora de entrada, la de salida y las observaciones de una visita.
+ 
 function modificarVisitaJPB(PDO $pdo, int $idVisita, string $inicio, string $fin, string $observaciones): int
 {
-    $sql = "UPDATE visitas SET inicio = :inicio, fin = :fin, observaciones = :observaciones WHERE id = :id";
+    $sql = 'UPDATE visitas
+            SET inicio = :inicio, fin = :fin, observaciones = :observaciones
+            WHERE id = :id';
+
     try {
         $consulta = $pdo->prepare($sql);
         $consulta->execute([
-            ":inicio"        => $inicio,
-            ":fin"           => $fin,
-            ":observaciones" => $observaciones,
-            ":id"            => $idVisita,
+            ':inicio'        => $inicio,
+            ':fin'           => $fin,
+            ':observaciones' => $observaciones,
+            ':id'            => $idVisita,
         ]);
         return $consulta->rowCount();
     } catch (PDOException $error) {
@@ -164,15 +171,15 @@ function modificarVisitaJPB(PDO $pdo, int $idVisita, string $inicio, string $fin
     }
 }
 
-// 
-
+// Elimina la visita con el id indicado.
+ 
 function eliminarVisitaJPB(PDO $pdo, int $idVisita): int
-
 {
-    $sql = "DELETE  FROM visitas WHERE id = :id";
+    $sql = 'DELETE FROM visitas WHERE id = :id';
+
     try {
         $consulta = $pdo->prepare($sql);
-        $consulta->execute([":id" => $idVisita]);
+        $consulta->execute([':id' => $idVisita]);
         return $consulta->rowCount();
     } catch (PDOException $error) {
         return -1;
