@@ -85,7 +85,7 @@ $observaciones = $observaciones ?? ($visita['observaciones'] ?? "");
     <?php endif; ?>
 
     <hr>
-    <footer id="autor">Desarrollo Web en Entorno Servidor - Ejercicio 3 - Tarea 2 - Alumno <b>Juan Pedro Buger</b></footer>
+    <footer id="autor">Desarrollo Web en Entorno Servidor -Tarea 3 - Alumno <b>Juan Pedro Buger</b></footer>
 </body>
 
 </html>

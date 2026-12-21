@@ -7,7 +7,7 @@ require_once __DIR__ . "/../conf/cookies.conf.php";
 // en conf/cookies.conf.php
  
 // Recibe: string $datos.
-// devuelve: string (el hash hexadecimal calculado).
+// devuelve: el hash  calculado .
  
 
 function calcularHashJPB(string $datos): string
