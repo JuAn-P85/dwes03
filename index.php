@@ -116,10 +116,12 @@ if ($errores === [] && ($fecha_inicio !== null || $fecha_fin !== null)) {
 
         <?php if ($lista !== []): ?>
             <ul id="lista_ultimas_fechas">
-                <?php foreach ($lista as $posicion => $v): ?>
+                <?php foreach ($lista as $posicion => $v): // muestra con enlaces las ultimas busquedas ?>
                     <li>
-                        Desde <?= htmlspecialchars($v['fecha_inicio'] ?? 'cualquier dia') ?>
-                        hasta <?= htmlspecialchars($v['fecha_fin'] ?? 'cualquier dia') ?>
+                        <a href="index.php?posicion=<?= $posicion ?>">
+                            Desde <?= htmlspecialchars($v['fecha_inicio'] ?? 'cualquier dia') ?>
+                            hasta <?= htmlspecialchars($v['fecha_fin'] ?? 'cualquier dia') ?>
+                        </a>
                     </li>
                 <?php endforeach; ?>
             </ul>
