@@ -45,7 +45,7 @@ if ($pdo !== false) {
     $visitas = obtenerVisitasJPB($pdo, $fecha_inicio, $fecha_fin);
 }
 
-// guardar la búsqueda en las cookies 
+// con este if se guarda la búsqueda en las cookies si todo esta correcto
 
 if ($errores === [] && ($fecha_inicio !== null || $fecha_fin !== null)) {
 
@@ -62,6 +62,9 @@ if ($errores === [] && ($fecha_inicio !== null || $fecha_fin !== null)) {
     if (!enviarCookiesUltimasFechasBuscadasJPB($lista)) {
         $avisos[] = 'No se han podido guardar las últimas búsquedas en el navegador.';
     }
+
+    var_dump($lista);
+var_dump($_COOKIE); 
 }
 ?>
 <!DOCTYPE html>
