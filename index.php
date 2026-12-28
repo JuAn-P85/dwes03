@@ -9,6 +9,11 @@ require_once __DIR__ . "/funciones/cookies.php";
 $ultimas = obtenerUltimasFechasBuscadasJPB();
 $lista = is_array($ultimas) ? $ultimas : [];
 
+// Paso 5 ,aviso de cookies alteradas
+if ($ultimas === -1) {
+    $avisos[] = 'Las cookies de últimas búsquedas han sido alteradas y se han eliminado.';
+}
+
 $errores = [];
 $avisos = [];
 
@@ -117,7 +122,7 @@ if (
     <a id="enlace_insertar" href="insertar/mostrar-form-insertar-visita.php">Registrar una nueva visita</a> |
     <a id="enlace_ejercicio5" href="ejercicio5.html">Respuestas del ejercicio 5</a>
 
-    <?php if ($pdo === false): ?>
+    <?php if ($pdo === false): ?>https://www.disneyplus.com/es-es/play/0007d7a0-2515-411e-9294-2de6a7b8d00e?contextId=EiR1cm46ZXZlbnQ6aW5mb2Jsb2NrOmJyb3dzZTp2MTphY3Rpb24aP2NvbS5kaXNuZXlzdHJlYW1pbmcuc2VydmljZS5uYW1vcmEuaW5mb2Jsb2NrLkluZm9CbG9ja0dlbmVyYXRvciIkMzU4ZGQ4YjAtYTM0MS00NmEwLTk2OGYtYmMwMzRhNjhhODdiMiAKHjIwMjYtMTItMjhUMTg6MzA6MjMuMjk1MTQxODkyWjqKAQqHAWh0dHBzOi8vZ2l0aHViLnR3ZGNncmlkLm5ldC9Db250cmFjdC1SZWdpc3RyeS9jb250cmFjdC1yZWdpc3RyeS9ibG9iL3YyMDI2LjEwLjA3LjgzMDYvc3BlY3MvY3MvaW5mb19ibG9jay9ldmVudC9icm93c2UvdjEvYWN0aW9uLnNtaXRoeUIWChRhcHBsaWNhdGlvbi9wcm90b2J1ZkoICgZiaW5hcnlqAggDWowCCokCCg5mcm9tX2JlZ2lubmluZxI%2FCj11cm46ZHM6Y21wOmV2YTphbGlkU2F2ZWQvN2MxYmNjMjktYTkxMS00YWViLTg1MzYtNDFlMjcxZWFkMGIwGiYKJDAwMDdkN2EwLTI1MTUtNDExZS05Mjk0LTJkZTZhN2I4ZDAwZSImCiQ3YzFiY2MyOS1hOTExLTRhZWItODUzNi00MWUyNzFlYWQwYjAqJgokYWE3MTFkNDEtN2U3Ny00OTNiLWIzZmEtZTJhYWNjNmQyMmMyUiYKJGMzMzAxYTkwLTUzMjYtNDM2ZC04YjQyLTRjMGMyNThkYjA1ZVoWChR1cm46ZHM6Y21wOmV2YTptb3ZpZQ%3D%3D
 
         <p>No se ha podido conectar con la base de datos. Intentelo de nuevo mas tarde o comuniqueselo al administrador.</p>
 
@@ -136,7 +141,9 @@ if (
 
         <h2>Ultimas busquedas por fecha</h2>
 
-        <?php if ($lista !== []): ?>
+        <?php if ($ultimas === -1): // paso 1.5 ?>  
+            <p id="mensaje_ultimas_fechas">Las cookies de ultimas busquedas han sido alteradas y se han eliminado.</p>
+        <?php elseif ($lista !== []): ?>
             <ul id="lista_ultimas_fechas">
                 <?php foreach ($lista as $posicion => $v): // muestra con enlaces las ultimas busquedas u envia $posicion con GET
                 ?>
