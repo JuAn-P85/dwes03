@@ -39,6 +39,23 @@ if ($fecha_inicio !== null && $fecha_fin !== null && $fecha_fin < $fecha_inicio)
     $fecha_fin = null;
 }
 
+// Paso 1.4 , muestra busqeudas mediante el enlace "?posicion=  " solo si no se ha enviado el formulario de filtrado
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+
+    $posicion_get = filter_input(INPUT_GET, 'posicion', FILTER_VALIDATE_INT);
+
+    if ($posicion_get !== null && $posicion_get !== false) {
+
+        if (array_key_exists($posicion_get, $lista)) {
+            $fecha_inicio = $lista[$posicion_get]['fecha_inicio'];
+            $fecha_fin    = $lista[$posicion_get]['fecha_fin'];
+            $avisos[] = 'Mostrando fechas de busqueda anterior.';
+        } else {
+            $errores[] = "La posicion indicada no existe entre las ultimas busquedas guardadas.";
+        }
+    }
+}
+
 $pdo = conectarJPB();
 $visitas = null;
 
@@ -46,9 +63,14 @@ if ($pdo !== false) {
     $visitas = obtenerVisitasJPB($pdo, $fecha_inicio, $fecha_fin);
 }
 
-// con este if se guarda la búsqueda en las cookies si todo esta correcto
+// con este if se guarda la busqueda en las cookies si todo esta correcto
+// Solo se guarda en cookies lo que viene del formulario (POST)
 
-if ($errores === [] && ($fecha_inicio !== null || $fecha_fin !== null)) {
+if (
+    $_SERVER['REQUEST_METHOD'] === 'POST'
+    && $errores === []
+    && ($fecha_inicio !== null || $fecha_fin !== null)
+) {
 
     // la busqueda del usuario
     $busqueda = [
@@ -75,7 +97,7 @@ if ($errores === [] && ($fecha_inicio !== null || $fecha_fin !== null)) {
     }
 
     if (!enviarCookiesUltimasFechasBuscadasJPB($lista)) {
-        $avisos[] = 'No se han podido guardar las últimas búsquedas en el navegador.';
+        $avisos[] = 'No se han podido guardar las ultimas busquedas en el navegador.';
     }
 }
 ?>
@@ -116,7 +138,8 @@ if ($errores === [] && ($fecha_inicio !== null || $fecha_fin !== null)) {
 
         <?php if ($lista !== []): ?>
             <ul id="lista_ultimas_fechas">
-                <?php foreach ($lista as $posicion => $v): // muestra con enlaces las ultimas busquedas ?>
+                <?php foreach ($lista as $posicion => $v): // muestra con enlaces las ultimas busquedas u envia $posicion con GET
+                ?>
                     <li>
                         <a href="index.php?posicion=<?= $posicion ?>">
                             Desde <?= htmlspecialchars($v['fecha_inicio'] ?? 'cualquier dia') ?>
