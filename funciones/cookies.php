@@ -4,10 +4,10 @@ require_once __DIR__ . "/../conf/cookies.conf.php";
 
 // Calcula el hash de seguridad de los datos de la cookie.
 // Concatena los datos invertidos entre dos salts definidos en conf/cookies.conf.php
- 
+
 // Recibe: string $datos.
 // devuelve: el hash  calculado .
- 
+
 
 
 function calcularHashJPB(string $datos): string
@@ -41,7 +41,10 @@ function enviarCookiesUltimasFechasBuscadasJPB(array $fechas): bool
 /**
  * Lee las dos cookies de busquedas y las valida.
  *Retorna:  -2  si no ha llegado ninguna  -1  si ha llegado solo una, o si el hash no coincide,
-  */
+ */
+
+
+
 function obtenerUltimasFechasBuscadasJPB(): array|int
 {
     // Lee y guarda en las variables  las dos cookies, quedan null si no hay
@@ -54,23 +57,29 @@ function obtenerUltimasFechasBuscadasJPB(): array|int
     }
 
     // Si fechas or hash son nulas, es un caso invalido, las dos deben estar juntas,.
+    // modificado a posteriori para incluir la funcion forzarEliminacion
     if ($fechas === null || $hash === null) {
+        forzarEliminacionUltimasFechasBuscadasJPB();
         return -1;
     }
 
     // Recalcula el hash sobre la cookie de fechas y comparamos con el que llego en la otra cookie
     // hash_equals() compara los hash, como esta negado solo entra si son diferentes y  devuelve -1
+    // modificado a posteriori para incluir la funcion forzarEliminacion
     if (!hash_equals(calcularHashJPB($fechas), $hash)) {
+        forzarEliminacionUltimasFechasBuscadasJPB();
         return -1;
     }
 
     // Si las 3 validaciones anterioes pasan, deserialiamnos el array.
     $lista = unserialize($fechas);
 
-        // Si unserialize() es false si el el texto no es valido
+    // Si unserialize() es false si el el texto no es valido
     // se comprueba con una condicion ternaria que devuelve el array o -1
     return is_array($lista) ? $lista : -1;
 }
+
+
 
 
 
