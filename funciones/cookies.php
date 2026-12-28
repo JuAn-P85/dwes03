@@ -67,8 +67,17 @@ function obtenerUltimasFechasBuscadasJPB(): array|int
     // Si las 3 validaciones anterioes pasan, deserialiamnos el array.
     $lista = unserialize($fechas);
 
-    // Si unserialize() es false si el el texto no es válido
+        // Si unserialize() es false si el el texto no es valido
     // se comprueba con una condicion ternaria que devuelve el array o -1
     return is_array($lista) ? $lista : -1;
 }
 
+
+
+// Fuerza la eliminacion de las dos cookies: las envia vacias, con
+// expiracion en tiempo pasado para que el navegador las borre.
+function forzarEliminacionUltimasFechasBuscadasJPB(): void
+{
+    setcookie('fechas_ultimas_busquedas', '', time() - 3600, '/');
+    setcookie('hash_fechas_ultimas_busquedas', '', time() - 3600, '/');
+}
