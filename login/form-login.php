@@ -1,5 +1,7 @@
 <?php
+
 require_once(__DIR__ . "/../funciones/user-funtions.php");
+
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -30,6 +32,11 @@ require_once(__DIR__ . "/../funciones/user-funtions.php");
     </form>
 
     <hr>
-    <footer id="autor">Juan Pedro Buger</footer>
+    <footer>
+      <p>
+        Desarrollo Web en Entorno Servidor - Tarea 2 - Alumno
+        <b>Juan Pedro Buger ®</b>
+      </p>
+    </footer>
 </body>
 </html>
