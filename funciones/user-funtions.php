@@ -37,3 +37,62 @@ function autenticarUsuarioJPB(PDO $pdo, string $login, string $password): array|
         return -1;
     }
 }
+
+
+
+//Si las credenciales son correctas, guarda los datos del usuario en $_SESSION.
+// Retorna true si es correcto el guardado  y false si las credenciales
+// no lo son y -1 si hay error en la base de datos.
+//
+function iniciarSesionUsuarioJPB(PDO $pdo, string $login, string $password): bool|int
+{
+    $resultado = autenticarUsuarioJPB($pdo, $login, $password);
+
+    if ($resultado === -1) {
+        return -1;
+    }
+    if ($resultado === false) {
+        return false;
+    }
+
+    $_SESSION['authJPB'] = [
+        'id'           => $resultado['id'],
+        'login'        => $resultado['login'],
+        'rol'          => $resultado['rol'],
+        'ultimoacceso' => time(),
+    ];
+
+    return true;
+}
+
+
+
+
+// Comprueba si hay un usuario autenticado en la sesion
+// retorna un array con nombre' y rol, o false .
+ 
+function verificarUsuarioAutenticadoJPB(): array|int|false
+{
+    if (isset($_SESSION['authJPB'])
+        && isset($_SESSION['authJPB']['id'])
+        && isset($_SESSION['authJPB']['login'])
+        && isset($_SESSION['authJPB']['rol'])
+        && isset($_SESSION['authJPB']['ultimoacceso'])) {
+        return [
+            'nombre' => $_SESSION['authJPB']['login'],
+            'rol'    => $_SESSION['authJPB']['rol'],
+        ];
+    }
+    return false;
+}
+
+// Elimina los datos del usuario de la sesión
+// si habia un usuario autenticado retorna true 
+function cerrarSesionUsuarioJPB(): bool
+{
+    if (isset($_SESSION['authJPB'])) {
+        unset($_SESSION['authJPB']);
+        return true;
+    }
+    return false;
+}
