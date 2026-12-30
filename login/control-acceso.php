@@ -1,14 +1,15 @@
 <?php
-// Inicia la sesión 
-session_start();
+// Inicia la sesión si no estaba 
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
-// Comprueba si hay un usuario autenticado
+// comprueba si hay un usuario autenticado
 require_once __DIR__ . '/../funciones/user-funtions.php';
 $usuarioAutenticado = verificarUsuarioAutenticadoJPB();
 
-// Sin usuario o mal rol , redirige al error
 if (
-    $usuarioAutenticado === false ||
+    !is_array($usuarioAutenticado) ||
     ($usuarioAutenticado['rol'] !== 'ADMIN' && $usuarioAutenticado['rol'] !== 'STAFF')
 ) {
     header('Location: ../login/error-no-autenticado.html');

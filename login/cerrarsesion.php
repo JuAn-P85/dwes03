@@ -26,7 +26,7 @@ $habiaSesion = cerrarSesionUsuarioJPB();
     <?php if ($habiaSesion): ?>
         <h2 id="mensaje_cierre_sesion">Sesion cerrada correctamente</h2>
     <?php else: ?>
-        <h2 id="mensaje_cierre_sesion">No haba ninguna sesionn iniciada</h2>
+        <h2 id="mensaje_cierre_sesion">No habia ninguna sesion iniciada</h2>
     <?php endif; ?>
 
     <hr>

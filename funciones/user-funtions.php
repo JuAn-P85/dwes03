@@ -70,29 +70,51 @@ function iniciarSesionUsuarioJPB(PDO $pdo, string $login, string $password): boo
 
 // Comprueba si hay un usuario autenticado en la sesion
 // retorna un array con nombre' y rol, o false .
- 
+
+
 function verificarUsuarioAutenticadoJPB(): array|int|false
 {
-    if (isset($_SESSION['authJPB'])
-        && isset($_SESSION['authJPB']['id'])
-        && isset($_SESSION['authJPB']['login'])
-        && isset($_SESSION['authJPB']['rol'])
-        && isset($_SESSION['authJPB']['ultimoacceso'])) {
-        return [
-            'nombre' => $_SESSION['authJPB']['login'],
-            'rol'    => $_SESSION['authJPB']['rol'],
-        ];
+    // sesiones no activas: retorna -1
+    if (session_status() === PHP_SESSION_NONE) {
+        return -1;
     }
-    return false;
+
+    // Sin usuario autenticado retorna false
+    if (!isset($_SESSION["authJPB"])
+        || !isset($_SESSION["authJPB"]["id"])
+        || !isset($_SESSION["authJPB"]["login"])
+        || !isset($_SESSION["authJPB"]["rol"])
+        || !isset($_SESSION["authJPB"]["ultimoacceso"])) {
+        return false;   
+    }
+
+    // inactivo demasiado tiempo, logout y -2
+    if ((time() - $_SESSION["authJPB"]["ultimoacceso"]) > SESSION_MAX_INACTIVITY) {
+        cerrarSesionUsuarioJPB();
+        return -2;
+    }
+
+    // dentro del tiempo: renovar y retornar
+    $_SESSION["authJPB"]["ultimoacceso"] = time();
+    return [
+        "nombre" => $_SESSION["authJPB"]["login"],
+        "rol"    => $_SESSION["authJPB"]["rol"],
+    ];
 }
 
 // Elimina los datos del usuario de la sesión
-// si habia un usuario autenticado retorna true 
+// si habia un usuario autenticado retorna true
 function cerrarSesionUsuarioJPB(): bool
 {
-    if (isset($_SESSION['authJPB'])) {
-        unset($_SESSION['authJPB']);
-        return true;
+    $habiaSesion = isset($_SESSION["authJPB"]);
+
+    unset($_SESSION["authJPB"]);
+
+    if (ini_get("session.use_cookies")) {
+        $p = session_get_cookie_params();
+        setcookie(session_name(), "", time() - 42000, $p["path"], $p["domain"], $p["secure"], $p["httponly"]);
     }
-    return false;
+    session_destroy();
+
+    return $habiaSesion;
 }

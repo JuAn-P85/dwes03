@@ -1,6 +1,5 @@
 <?php
 
-
 require_once(__DIR__ . "/../funciones/user-funtions.php");
 require_once(__DIR__ . "/../funciones/connect-db.php");
 
@@ -9,8 +8,11 @@ session_start();
 $errores = [];
 $avisos  = [];
 
-if (verificarUsuarioAutenticadoJPB() !== false) {
-    $avisos[] = "Ya habias hecho login.";
+$usuarioActual = verificarUsuarioAutenticadoJPB();
+
+if (is_array($usuarioActual)) {
+    $avisos[] = "Ya habias hecho login como " . htmlspecialchars($usuarioActual["nombre"])
+        . " (" . htmlspecialchars($usuarioActual["rol"]) . ").";
 } else {
     $login    = filter_input(INPUT_POST, 'login', FILTER_UNSAFE_RAW);
     $password = filter_input(INPUT_POST, 'contraseña', FILTER_UNSAFE_RAW);
@@ -26,6 +28,7 @@ if (verificarUsuarioAutenticadoJPB() !== false) {
             $resultado = iniciarSesionUsuarioJPB($pdo, $login, $password);
 
             if ($resultado === true) {
+                $usuarioActual = verificarUsuarioAutenticadoJPB();
                 $avisos[] = "Usuario autenticado correctamente.";
             } elseif ($resultado === false) {
                 $errores[] = "Usuario o contraseña incorrectos.";
@@ -48,7 +51,7 @@ if (verificarUsuarioAutenticadoJPB() !== false) {
     <h1>Resultado de la operación de login</h1>
 
     <a id="enlace_listado" href="../index.php">Ver las visitas</a> |
-    <?php if (verificarUsuarioAutenticadoJPB() !== false): ?>
+    <?php if (is_array(verificarUsuarioAutenticadoJPB())): ?>
         <a id="enlace_logout" href="cerrarsesion.php">Cerrar sesión</a>
     <?php else: ?>
         <a id="enlace_login" href="form-login.php">Volver al formulario de login</a>
