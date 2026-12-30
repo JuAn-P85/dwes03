@@ -3,7 +3,7 @@
 session_start();
 
 // Comprueba si hay un usuario autenticado
-require_once __DIR__ . '/user-functions.php';
+require_once __DIR__ . '/../funciones/user-funtions.php';
 $usuarioAutenticado = verificarUsuarioAutenticadoJPB();
 
 // Sin usuario o mal rol , redirige al error

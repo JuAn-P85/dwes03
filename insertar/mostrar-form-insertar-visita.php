@@ -1,5 +1,8 @@
 <?php
 
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
+require_once __DIR__ . '/../login/control-acceso.php'; // paso 1.3 qaue requeire al usuario autenticado
 require_once __DIR__ . '/../funciones/connect-db.php';
 require_once __DIR__ . '/../funciones/dao-residentes.php';
 
