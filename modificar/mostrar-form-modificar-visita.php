@@ -1,5 +1,9 @@
 <?php
-require_once __DIR__ . '/../login/control-acceso.php'; // paso 1.3 qaue requeire al usuario autenticado
+
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
+
+require_once __DIR__ . '/../login/control-acceso.php'; // paso 1.3: requiere usuario autenticado
 require_once __DIR__ . "/../funciones/connect-db.php";
 require_once __DIR__ . "/../funciones/dao-residentes.php";
 
@@ -7,12 +11,16 @@ $pdo = conectarJPB();
 $errores = [];
 $visita = null;
 
-if ($pdo === false) {
+//  modificado para que solo solo ADMIN pueda modificar  en paso 1.3.4
+if ($usuarioAutenticado['rol'] !== 'ADMIN') {
+    $errores[] = "No tienes permisos para esta operacion. Se requiere el rol ADMIN para modificar visitas.";
+} elseif ($pdo === false) {
     $errores[] = "No hay conexion con la base de datos. Intentelo mas tarde o comuniqueselo al administrador.";
 } else {
+    // Esta página se abre desde el listado con un enlace, por lo que el id llega por GET
     $id_visita = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
     if ($id_visita === false || $id_visita === null) {
-        $errores[] = "No se ha recibido un identificador de visita valido.";
+        $errores[] = "No se ha recibido un identificador de visita válido.";
     } else {
         $visita = obtenerVisitaJPB($pdo, $id_visita);
         if ($visita === 0) {

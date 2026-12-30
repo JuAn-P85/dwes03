@@ -1,8 +1,6 @@
 <?php
 
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
-require_once __DIR__ . '/../login/control-acceso.php'; // paso 1.3 qaue requeire al usuario autenticado
+require_once __DIR__ . '/../login/control-acceso.php'; // paso 1.3: requiere usuario autenticado
 require_once __DIR__ . '/../funciones/connect-db.php';
 require_once __DIR__ . '/../funciones/dao-residentes.php';
 
@@ -14,12 +12,12 @@ if (!isset($pdo)) {
 $errores = $errores ?? [];
 
 // Datos que el usuario escribe o vacio si es la primera vez
-$residente     = $residente ?? " ";
-$solicitante   = $solicitante ?? " ";
-$fecha         = $fecha ?? " ";
-$inicio        = $inicio ?? " ";
-$fin           = $fin ?? " ";
-$observaciones = $observaciones ?? " ";
+$residente     = $residente ?? "";
+$solicitante   = $solicitante ?? "";
+$fecha         = $fecha ?? "";
+$inicio        = $inicio ?? "";
+$fin           = $fin ?? "";
+$observaciones = $observaciones ?? "";
 
 $residentes = false;
 
@@ -64,7 +62,7 @@ if ($pdo === false) {
                 <select id="residente" name="residente">
                     <option value="">-- Selecciona un residente --</option>
                     <?php foreach ($residentes as $r) { ?>
-                        <option value="<?= htmlspecialchars($r['id']) ?>" <?= ($residente == $r["id"]) ? "selected" : " " ?>><?= htmlspecialchars($r["apellidos"] . ', ' . $r["nombre"]) ?></option>
+                        <option value="<?= htmlspecialchars($r['id']) ?>" <?= ($residente == $r["id"]) ? "selected" : "" ?>><?= htmlspecialchars($r["apellidos"] . ', ' . $r["nombre"]) ?></option>
                     <?php } ?>
                     <option id="residente_no_valido" value="9999">Residente de pruebas (no existente)</option>
                 </select>

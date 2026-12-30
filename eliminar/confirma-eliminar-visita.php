@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../login/control-acceso.php'; // paso 1.3 qaue requeire al usuario autenticado
+require_once __DIR__ . '/../login/control-acceso.php';
 require_once __DIR__ . '/../funciones/dao-residentes.php';
 require_once __DIR__ . '/../funciones/connect-db.php';
 
@@ -7,20 +7,24 @@ $pdo = conectarJPB();
 $errores = [];
 $visita = null;
 
-$id_visita = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
-
-if ($pdo === false) {
+// modificado para que solo ADMIN puede eliminar visitas
+if ($usuarioAutenticado['rol'] !== 'ADMIN') {
+    $errores[] = "No tienes permisos para esta operacion. Se requiere el rol ADMIN.";
+} elseif ($pdo === false) {
     $errores[] = 'No hay conexion con la base de datos. Intentelo mas tarde o comuniqueselo al administrador.';
-} elseif ($id_visita === false || $id_visita === null) {
-    $errores[] = 'El identificador de la visita no es valido.';
 } else {
-    $visita = obtenerVisitaJPB($pdo, $id_visita);
-    if ($visita === 0) {
-        $errores[] = "No existe ninguna visita con ese identificador.";
-        $visita = null;
-    } elseif ($visita === -1) {
-        $errores[] = "No se ha podido consultar la visita: error de la base de datos.";
-        $visita = null;
+    $id_visita = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+    if ($id_visita === false || $id_visita === null) {
+        $errores[] = 'El identificador de la visita no es valido.';
+    } else {
+        $visita = obtenerVisitaJPB($pdo, $id_visita);
+        if ($visita === 0) {
+            $errores[] = "No existe ninguna visita con ese identificador.";
+            $visita = null;
+        } elseif ($visita === -1) {
+            $errores[] = "No se ha podido consultar la visita: error de la base de datos.";
+            $visita = null;
+        }
     }
 }
 ?>

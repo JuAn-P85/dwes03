@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../login/control-acceso.php'; // paso 1.3 qaue requeire al usuario autenticado
+
 require_once __DIR__ . '/../funciones/dao-residentes.php';
 require_once __DIR__ . '/../funciones/connect-db.php';
 
